@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Words shown on Mom's screens. Translate these if you like. -->
+<resources>
+    <string name="app_name">Baruu Call</string>
+    <string name="developed_by">Developed by Bekan Kitaw</string>
+    <string name="opening_telegram">Opening Telegram…</string>
+    <string name="sos">SOS</string>
+    <string name="call">Call</string>
+    <string name="setup">Setup</string>
+    <string name="back">Back</string>
+    <string name="more">Show more</string>
+    <string name="add_first_child">Tap here to add the first child</string>
+    <string name="tap_phone_icon">Now tap this picture at the top</string>
+    <string name="telegram_missing_title">Telegram is not installed</string>
+    <string name="telegram_missing_body">For the family helper: install Telegram and sign in to Mom\'s account. Then try again.</string>
+    <string name="install_telegram">Install Telegram</string>
+    <string name="failed_title">Telegram did not open</string>
+    <string name="normal_call">Normal call</string>
+</resources>

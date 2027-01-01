@@ -56,6 +56,11 @@ class LaunchPlannerTest {
         assertEquals(sara, LaunchPlanner.findRow(rows, TelegramTarget.UserId(1), null))
     }
 
+    @Test fun readsPhoneNumberFromTelegramLabel() {
+        assertEquals("+353871234567", sara.phone)
+        assertNull(sara.copy(label = "Voice call Sara").phone)
+    }
+
     @Test fun neverGuessesAPerson() {
         assertNull(LaunchPlanner.findRow(rows, TelegramTarget.Username("sara_k"), null))
         assertNull(LaunchPlanner.findRow(rows, TelegramTarget.Phone("911234567"), null))

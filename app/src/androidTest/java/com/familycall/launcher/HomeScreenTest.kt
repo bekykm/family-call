@@ -52,7 +52,8 @@ class HomeScreenTest {
         compose.setContent {
             OpeningScreen(HomeMessage.Opening(children[0], LaunchPlan.OpenChat(ChatReason.NO_CALL_SHORTCUT)), true, { null }, {})
         }
-        compose.onNodeWithTag("phone-hint").assertIsDisplayed()
+        // The very first screen on a slow phone can take a moment to get its size.
+        compose.waitUntil(10_000) { runCatching { compose.onNodeWithTag("phone-hint").assertIsDisplayed() }.isSuccess }
     }
 
     @Test fun noHintWhenACallWasRequested() {

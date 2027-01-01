@@ -184,7 +184,7 @@ private fun ChildTile(child: Child, phoneMode: Boolean, loadPhoto: suspend (Stri
 private fun EmptyHome(onSetup: () -> Unit, modifier: Modifier) {
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Button(onClick = onSetup, modifier = Modifier.padding(24.dp)) {
-            Text(stringResource(R.string.add_first_child), Modifier.padding(16.dp), fontSize = 24.sp, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.add_first_child), Modifier.padding(16.dp), fontSize = 24.sp, lineHeight = 30.sp, textAlign = TextAlign.Center)
         }
     }
 }

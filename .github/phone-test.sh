@@ -57,6 +57,39 @@ adb shell input keyevent KEYCODE_HOME; sleep 2
 adb shell cmd package set-home-activity $P/.MainActivity; adb shell input keyevent KEYCODE_HOME; sleep 4
 if adb shell dumpsys activity activities | grep -iE 'ResumedActivity' > top.txt; grep -q $P top.txt; then say "PASS works as default Home app"; else say "FAIL works as default Home app"; fail=1; fi
 expect "Home button returns to the photos" 'content-desc="Sara"'
+# Now with the real Telegram app (not signed in), downloaded from telegram.org.
+front() { adb shell dumpsys activity activities | grep -iE 'ResumedActivity' > top.txt; if grep -q "$2" top.txt; then say "PASS $1"; else say "FAIL $1"; cat top.txt; fail=1; fi; }
+if curl -sL -o tg.apk https://telegram.org/dl/android/apk && adb install -r tg.apk > install.txt 2>&1; then
+  say "INFO real Telegram installed: $(adb shell pm list packages | grep telegram | tr '\n' ' ') $(adb shell dumpsys package org.telegram.messenger.web | grep versionName | head -1)"
+  tap Sara & sleep 5; wait
+  shot hint-before-telegram
+  sleep 6; front "tap opens Telegram (chat path)" org.telegram; shot telegram-open
+  adb shell input keyevent KEYCODE_HOME; sleep 3
+  adb shell appops set $P SYSTEM_ALERT_WINDOW allow; sleep 1
+  tap Sara; sleep 2; shot hint-over-telegram
+  adb shell input keyevent KEYCODE_HOME; sleep 3
+  # A contact line exactly like the ones Telegram writes, to test the direct-call request.
+  adb shell pm grant $P android.permission.READ_CONTACTS; adb shell pm grant $P android.permission.CALL_PHONE; sleep 2
+  adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_name:s:1 --bind account_type:s:org.telegram.messenger
+  R=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | grep -oE '_id=[0-9]+' | tail -1 | cut -d= -f2)
+  M=vnd.android.cursor.item/vnd.org.telegram.messenger.android.call
+  adb shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$R --bind mimetype:s:vnd.android.cursor.item/name --bind data2:s:Sara"
+  adb shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$R --bind mimetype:s:$M --bind data1:s:777 --bind data3:s:'Voice call +353871234567' --bind data4:s:777"
+  adb shell am start -n $P/.MainActivity; sleep 4
+  tap Setup; tap Sara
+  tap "Link to a Telegram contact \(best for calls\)"; shot pick-telegram-contact
+  tap Sara; shot linked
+  adb shell input swipe 540 1500 540 300 300; sleep 2
+  tap "Check what one tap will do"; adb shell input swipe 540 1200 540 700 300; sleep 2
+  expect "app reports direct call is ready" 'Ready. One tap asks'
+  expect "phone number was filled in" '+353871234567'
+  adb shell input swipe 540 1500 540 200 300; sleep 2
+  tap Save; adb shell input keyevent KEYCODE_BACK; sleep 2
+  adb logcat -c; tap Sara; sleep 3
+  adb logcat -d | grep -E 'START u0|Permission Denial' > start.txt
+  if grep -q 'telegram.*CallsActivity' start.txt; then say "PASS call request reaches Telegram's call entry"; else say "FAIL call request reaches Telegram's call entry"; cat start.txt; fail=1; fi
+  front "Telegram is in front after call request" org.telegram; shot after-call-request
+else say "INFO Telegram could not be installed"; tail -3 install.txt; fi
 if adb logcat -d | grep -A15 'FATAL EXCEPTION' | tee crash.txt | grep -q $P; then say "FAIL app crashed"; cat crash.txt | tee -a result.txt; fail=1; else say "PASS no crash"; fi
 if ./gradlew connectedDebugAndroidTest > tests.txt 2>&1; then say "PASS device tests"; else say "FAIL device tests"; grep -A12 -E 'FAILED|Error|Exception' tests.txt | head -80 | tee -a result.txt; fail=1; fi
 python3 - <<'PY' | tee -a result.txt

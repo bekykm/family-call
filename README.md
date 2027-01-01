@@ -2,7 +2,7 @@
 
 Mom sees big photos of her children. She taps one and Telegram opens. Everything is stored on the phone: no account, no ads, no cloud, and the app has no internet permission.
 
-> **Build status.** The logic tests (13) were run and pass. The Android code was type-checked against stand-in Android classes, but the full app has **not yet been built with Google's Android tools or run on a phone**. Expect that the first real build may need a small fix, and do the phone test below before giving it to Mom.
+> **Build status.** The logic tests (14) were run and pass. The Android code was type-checked against stand-in Android classes, but the full app has **not yet been built with Google's Android tools or run on a phone**. Expect that the first real build may need a small fix, and do the phone test below before giving it to Mom.
 
 ## 1. Can it start a Telegram call by itself?
 
@@ -144,7 +144,7 @@ Compose screens  ->  HomeViewModel / AdminViewModel (StateFlow)  ->  Room, DataS
 
 **Automatic**
 
-- `./gradlew testDebugUnitTest`: 13 logic tests, no phone needed.
+- `./gradlew testDebugUnitTest`: 14 logic tests, no phone needed.
 - `./gradlew connectedDebugAndroidTest`: database and screen tests, on a connected phone or emulator. These have not been run yet.
 
 **By hand on Mom's phone**

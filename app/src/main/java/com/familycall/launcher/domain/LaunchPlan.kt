@@ -6,7 +6,11 @@ enum class TelegramAction { CHAT, VOICE, VIDEO }
 enum class ChatReason { REQUESTED, NEEDS_CONTACTS_PERMISSION, NEEDS_PHONE_PERMISSION, NO_CALL_SHORTCUT }
 
 /** One "Telegram Voice Call" or "Telegram Video Call" line that Telegram saved in the phone's contacts. */
-data class TelegramRow(val rowId: Long, val userId: Long, val name: String, val label: String)
+data class TelegramRow(val rowId: Long, val userId: Long, val name: String, val label: String) {
+    /** The full number Telegram wrote into the label, for example "+353871234567". */
+    val phone: String?
+        get() = if ('+' in label) label.substringAfterLast('+').filter(Char::isDigit).takeIf { it.length in 7..15 }?.let { "+$it" } else null
+}
 
 sealed interface LaunchPlan {
     data object TelegramMissing : LaunchPlan
@@ -44,10 +48,7 @@ object LaunchPlanner {
         if (linkedUserId != null) return rows.firstOrNull { it.userId == linkedUserId }
         return when (target) {
             is TelegramTarget.UserId -> rows.firstOrNull { it.userId == target.id }
-            // Telegram writes the full number into the label, for example "Voice call +353871234567".
-            is TelegramTarget.Phone -> rows.firstOrNull { row ->
-                '+' in row.label && row.label.substringAfterLast('+').filter(Char::isDigit) == target.digits
-            }
+            is TelegramTarget.Phone -> rows.firstOrNull { it.phone == "+${target.digits}" }
             is TelegramTarget.Username, null -> null
         }
     }

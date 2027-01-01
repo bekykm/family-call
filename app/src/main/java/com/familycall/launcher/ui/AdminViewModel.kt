@@ -118,7 +118,14 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun link(person: TelegramRow) {
-        edit { it.copy(linkedUserId = person.userId, linkedName = person.name, name = it.name.ifBlank { person.name }) }
+        edit {
+            it.copy(
+                linkedUserId = person.userId,
+                linkedName = person.name,
+                name = it.name.ifBlank { person.name },
+                phone = it.phone.ifBlank { person.phone.orEmpty() },
+            )
+        }
         closePeople()
     }
 
